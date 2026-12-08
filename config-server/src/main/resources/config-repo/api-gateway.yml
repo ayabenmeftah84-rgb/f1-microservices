@@ -1,0 +1,14 @@
+server:
+  port: 8090
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: drivers
+          uri: lb://driver-service
+          predicates:
+            - Path=/drivers/**
+        - id: engineers
+          uri: lb://engineer-service
+          predicates:
+            - Path=/engineers/**,/strategies/**
