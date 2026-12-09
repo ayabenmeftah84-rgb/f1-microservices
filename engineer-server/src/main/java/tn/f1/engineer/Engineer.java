@@ -1,2 +1,3 @@
 package tn.f1.engineer;
-public record Engineer(String id, String name, Long driverId) {}
+
+public record Engineer(String id, String name, String team, String role, Long driverId) {}

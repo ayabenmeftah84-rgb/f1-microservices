@@ -1,8 +1,12 @@
 package tn.f1.engineer;
 
-import feign.FeignException;
 import java.util.List;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+import feign.FeignException;
 
 @RestController
 public class EngineerController {
@@ -19,8 +23,16 @@ public class EngineerController {
     @GetMapping("/engineers")
     public List<Engineer> all() { return engineers.findAll(); }
 
+    @GetMapping("/engineers/team/{team}")
+    public List<Engineer> byTeam(@PathVariable("team") String team) {
+        List<Engineer> list = engineers.findByTeamIgnoreCase(team);
+        if (list.isEmpty())
+            throw new EngineerNotFoundException("Aucun ingénieur pour l'équipe " + team);
+        return list;
+    }
+
     @GetMapping("/engineers/{id}")
-    public Engineer one(@PathVariable String id) {
+    public Engineer one(@PathVariable("id") String id) {
         return engineers.findById(id)
             .orElseThrow(() -> new EngineerNotFoundException("Ingénieur introuvable : " + id));
     }
@@ -45,6 +57,8 @@ public class EngineerController {
     }
 
     private DriverDto fetch(Long id) {
+        if (id == null)
+            throw new DriverUnavailableException("Cet ingénieur n'est pas rattaché à un pilote");
         try { return drivers.get(id); }
         catch (FeignException ex) {
             throw new DriverUnavailableException("Pilote " + id + " indisponible");

@@ -14,4 +14,14 @@ public class ErrorHandler {
     ProblemDetail duplicate(DuplicateCarNumberException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
+
+    @ExceptionHandler(EngineerNotAssignedException.class)
+    ProblemDetail notAssigned(EngineerNotAssignedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(EngineerServiceUnavailableException.class)
+    ProblemDetail unavailable(EngineerServiceUnavailableException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+    }
 }
